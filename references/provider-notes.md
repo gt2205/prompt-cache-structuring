@@ -3,10 +3,10 @@
 General mechanics differ by provider — check which one the user's agent targets before making specific claims about pricing, TTL, or thresholds (these change over time; verify current numbers if precision matters for the user's decision).
 
 ## Anthropic (Claude)
-- Explicit caching via `cache_control` breakpoints — you mark where the cacheable prefix ends.
+- Supports both automatic caching (a single top-level marker, simplest default) and explicit caching (`cache_control` breakpoints placed on individual blocks, for fine-grained control).
 - Cache writes cost more than normal input tokens; cache reads cost less. There's a real cost/benefit calculation, not a free win — only worth it if the same prefix is reused enough times before expiry to amortize the write cost.
 - Cache has a TTL; if no request reuses it in time, it expires and the next call pays the write cost again.
-- Ordering still matters even with explicit breakpoints: content after the breakpoint that changes doesn't invalidate content before it, but content *before* the breakpoint must still be byte-identical across calls.
+- Ordering still matters regardless of mode: content after the cache point that changes doesn't invalidate content before it, but content before the cache point must still be byte-identical across calls.
 
 ## OpenAI
 - Automatic prefix caching above a minimum prompt length — no explicit markers needed, but the same "identical prefix" requirement applies.
